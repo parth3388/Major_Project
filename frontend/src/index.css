@@ -1,0 +1,8 @@
+:root { font-family: system-ui, sans-serif; color: #1c2430; background: #f4f6f9; }
+body { margin: 0; }
+.app { max-width: 720px; margin: 0 auto; padding: 2rem 1rem; }
+.tagline { margin-top: 0; color: #4a5568; }
+.disclaimer { font-size: 0.9rem; color: #6b7280; }
+.card { background: #fff; border-radius: 8px; padding: 1rem 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+.good { color: #1a7f37; }
+.bad { color: #b42318; }
