@@ -112,3 +112,35 @@ class DeletionOut(BaseModel):
     status: SessionStatus
     events_deleted: int
     deleted_at: datetime
+
+
+# --- visual prediction ------------------------------------------------------
+class FaceBoxOut(BaseModel):
+    x: int
+    y: int
+    w: int
+    h: int
+
+
+class VisualPredictionOut(BaseModel):
+    """Result of one frame. Probability vectors are transient (not stored)."""
+
+    session_id: uuid.UUID
+    event_id: uuid.UUID
+    timestamp: datetime
+    modality: Modality
+    label: EmotionLabel  # "uncertain" when no decision is made
+    confidence: float | None  # None when uncertain
+    uncertain: bool
+    reason: str | None  # no_face | low_confidence | contempt_top | degenerate_output
+    face_detected: bool
+    face_count: int
+    face_box: FaceBoxOut | None
+    top_class: str | None  # raw network class (diagnostic)
+    top_probability: float | None
+    probabilities: dict[str, float] | None  # 8-class softmax incl. contempt
+    supported_probabilities: dict[str, float] | None  # 7 classes, renormalised
+    contempt_probability: float | None
+    model: str
+    latency_ms: float
+    disclaimer: str

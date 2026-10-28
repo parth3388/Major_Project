@@ -1,0 +1,34 @@
+{
+  "name": "emotion-ferplus-8",
+  "version": "opset8-cntk2.5.1",
+  "weights_file": "weights/emotion-ferplus-8.onnx",
+  "sha256": "a2a2ba6a335a3b29c21acb6272f962bd3d47f84952aaffa03b60986e04efa61c",
+  "size_bytes": 35040571,
+  "source": {
+    "repository": "https://github.com/onnx/models",
+    "path": "validated/vision/body_analysis/emotion_ferplus/model/emotion-ferplus-8.onnx",
+    "download_url": "https://github.com/onnx/models/raw/main/validated/vision/body_analysis/emotion_ferplus/model/emotion-ferplus-8.onnx",
+    "verified": "SHA-256 and size matched the official Git-LFS pointer (oid sha256:a2a2ba6a...efa61c, size 35040571); onnx.checker OK; bundled test vector reproduced with max abs diff 0.0"
+  },
+  "licence": {
+    "model": "MIT (per the model-zoo model page)",
+    "repository": "Apache-2.0 (GitHub repository metadata)",
+    "training_code": "MIT (microsoft/FERPlus)"
+  },
+  "training_data": "FER+ crowd-sourced labels (10 taggers per image) on FER-2013 images; trained on the FER2013 Training split (arXiv:1608.01041)",
+  "input": {
+    "shape": [1, 1, 64, 64],
+    "dtype": "float32",
+    "preprocessing_reference": "https://github.com/microsoft/FERPlus/blob/master/src/img_util.py (preproc_img): histogram equalisation to [-1, 1], best-fit-plane subtraction, divide by standard deviation"
+  },
+  "output": {
+    "shape": [1, 8],
+    "kind": "raw scores (logits); apply softmax",
+    "class_order": ["neutral", "happiness", "surprise", "sadness", "anger", "disgust", "fear", "contempt"]
+  },
+  "test_vectors": {
+    "input": "tests/fixtures/ferplus/input_0.pb",
+    "output": "tests/fixtures/ferplus/output_0.pb",
+    "note": "Official vectors validate the network graph only, not our preprocessing."
+  }
+}

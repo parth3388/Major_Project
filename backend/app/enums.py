@@ -59,3 +59,4 @@ class AuditAction(str, Enum):
     SESSION_DELETE = "session.delete"
     SESSION_EXPIRED = "session.expired_delete"
     ACCESS_DENIED = "access.denied"
+    PREDICTION_DENIED = "prediction.denied"  # inference refused: consent missing

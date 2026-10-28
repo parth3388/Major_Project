@@ -29,6 +29,13 @@ class Settings(BaseSettings):
     default_retention_days: int = 30
     max_retention_days: int = 365
 
+    # Visual inference. min_confidence is a placeholder threshold on the top
+    # 8-class softmax probability; it is NOT tuned on any dataset yet.
+    visual_min_confidence: float = 0.5
+    visual_face_min_size: int = 48
+    visual_max_frame_bytes: int = 2_000_000
+    visual_max_frame_pixels: int = 16_000_000
+
     model_config = SettingsConfigDict(
         env_prefix="MINDPULSE_", env_file=".env", extra="ignore"
     )

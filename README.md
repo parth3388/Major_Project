@@ -13,7 +13,7 @@ live estimates plus historical mood trends. Team 33, GLA University.
 |-------|-------|-------|
 | 1 | Foundation (FastAPI + React skeleton, health check) | Done |
 | 2 | Database, auth, sessions, consent, audit log | **Done (backend only)** |
-| 3 | Visual emotion recognition | Planned |
+| 3 | Visual emotion recognition | **Baseline integrated (not yet evaluated)** |
 | 4 | Audio emotion recognition | Planned |
 | 5 | Multimodal fusion | Planned |
 | 6 | Live dashboard UI (login, consent screen, capture) | Planned |
@@ -21,8 +21,10 @@ live estimates plus historical mood trends. Team 33, GLA University.
 | 8 | Integration and evaluation | Planned |
 | 9 | Final delivery | Planned |
 
-No ML models exist yet; nothing in the app produces emotion predictions, and
-the frontend does not yet use the auth/session APIs.
+A pretrained visual baseline (FER+ ONNX model) is integrated behind
+`POST /api/emotion/predict`. **Its accuracy has not been measured** (the
+evaluation dataset has not been supplied yet). There is no audio model or
+fusion yet, and the frontend does not yet use the auth/session/prediction APIs.
 
 ## Project layout
 
@@ -39,6 +41,8 @@ backend/
   app/services/       session lifecycle rules, audit writer
   app/api/            routers: health, auth, sessions
   app/cli.py          operational commands (purge-expired, set-role)
+  app/ml/visual/      detector, preprocessing, ONNX model, estimator, evaluation
+  models/manifest.json  verified model provenance (weights are gitignored)
   alembic/            migrations
   tests/              pytest suite
 frontend/             React + Vite + Chart.js
@@ -58,6 +62,7 @@ cd backend
 python -m venv .venv
 .venv\Scripts\activate            # macOS/Linux: source .venv/bin/activate
 pip install -r requirements-dev.txt
+pip install -r requirements-ml.txt   # onnxruntime, opencv-headless, numpy (CPU)
 copy ..\.env.example .env         # then edit; .env is gitignored
 
 # Create / upgrade the database schema (never done automatically)
@@ -180,6 +185,35 @@ Actions recorded (ids + action + UTC time only): `user.register`, `user.login`,
 `session.history_view`, `session.delete`, `session.expired_delete`,
 `access.denied`. No passwords, tokens, emails of failed logins, or media.
 There is no API to read the audit log yet (inspect via the database).
+
+## Visual model weights
+
+Weights are not committed (`backend/models/weights/` is gitignored). Download
+the official file and verify it against the manifest:
+
+```powershell
+cd backend
+curl -L -o models\weights\emotion-ferplus-8.onnx https://github.com/onnx/models/raw/main/validated/vision/body_analysis/emotion_ferplus/model/emotion-ferplus-8.onnx
+.venv\Scripts\python -m app.ml.visual.model     # prints OK or FAILED
+```
+
+Without weights the API still runs; predictions return `503` and weight-dependent
+tests are skipped. Details, probability semantics and limitations:
+[docs/visual-model.md](docs/visual-model.md).
+
+### `POST /api/emotion/predict?session_id=<uuid>`
+
+Body: one raw JPEG/PNG frame (`Content-Type: image/jpeg` or `image/png`, max
+`MINDPULSE_VISUAL_MAX_FRAME_BYTES`). On **every** request the server checks:
+token -> session exists -> caller owns it (admins are refused) -> consent
+`granted` -> status `active`; consent/status are re-checked against the database
+immediately before the event is stored. The frame is decoded in memory and
+discarded. Responses: `200` (label or explicit `uncertain` + reason), `401`,
+`403` (not owner / no consent), `404`, `409` (not active), `413`, `415`, `422`
+(invalid image), `503` (model unavailable). One derived event (timestamp,
+modality, label, confidence) is stored per request; probability vectors are
+returned but never persisted. Consent-denied attempts are audited as
+`prediction.denied`; 409s are not (to avoid flooding the log).
 
 ## Privacy principles
 

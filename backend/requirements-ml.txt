@@ -1,0 +1,8 @@
+# Machine-learning inference dependencies (CPU only). Install on top of the base app:
+#   pip install -r requirements.txt -r requirements-ml.txt
+# Direct pins verified together in a clean Python 3.11 / Windows venv (`pip check` clean).
+# Transitive deps (flatbuffers, protobuf, packaging) are left to the resolver.
+# Deliberately NOT included: torch, transformers, mediapipe (see README).
+onnxruntime==1.31.0
+opencv-python-headless==4.14.0.94
+numpy==2.4.6

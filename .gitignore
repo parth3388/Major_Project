@@ -18,7 +18,8 @@ frontend/dist/
 *.db
 *.sqlite3
 data/
-models/weights/
+**/models/weights/
+*.onnx
 *.pt
 *.pth
 *.wav
