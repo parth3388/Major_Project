@@ -1,0 +1,12 @@
+# Core API (auth, database, history). Enough to run the app without the ML models.
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+pydantic[email]>=2.7
+pydantic-settings>=2.3
+SQLAlchemy>=2.0.30
+alembic>=1.13
+bcrypt>=4.1
+PyJWT>=2.8
+# PostgreSQL driver (only needed when DATABASE_URL points at PostgreSQL)
+psycopg[binary]>=3.1

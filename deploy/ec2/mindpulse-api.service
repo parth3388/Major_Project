@@ -1,0 +1,20 @@
+# /etc/systemd/system/mindpulse-api.service
+[Unit]
+Description=MindPulse AI API
+After=network.target postgresql.service
+
+[Service]
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/opt/mindpulse
+EnvironmentFile=/opt/mindpulse/.env
+# One worker: each worker loads TensorFlow (~1-2 GB RAM). --proxy-headers makes the real client IP
+# (from nginx) reach the rate limiter instead of 127.0.0.1 for everyone.
+ExecStart=/opt/mindpulse/.venv/bin/uvicorn backend.main:app --host 127.0.0.1 --port 8000 --proxy-headers --forwarded-allow-ips=127.0.0.1
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

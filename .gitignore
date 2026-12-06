@@ -1,0 +1,17 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+backend/*.db
+node_modules/
+frontend/dist/
+.pytest_cache/
+.venv.broken/
+.env.*
+!.env.example
+*.db
+*.tgz
+*.log
+# Training datasets (700+ MB): keep locally, not in git
+backend/ml/data/
+frontend/.env

@@ -1,0 +1,3 @@
+# Netlify / Cloudflare Pages: SPA fallback. Add a proxy rule for /api if you use these hosts, e.g.
+#   /api/*  https://YOUR-BACKEND-HOST/api/:splat  200
+/*  /index.html  200

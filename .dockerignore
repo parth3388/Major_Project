@@ -1,0 +1,9 @@
+.venv
+.venv.broken
+**/node_modules
+frontend
+backend/ml/data
+backend/*.db
+.env
+**/__pycache__
+.git

@@ -1,0 +1,38 @@
+# Local PostgreSQL (and optionally the API) for development.
+#   docker compose up -d db          -> Postgres on localhost:5432
+#   DATABASE_URL=postgresql://mindpulse:<POSTGRES_PASSWORD>@localhost:5432/mindpulse
+# The password comes from your .env (POSTGRES_PASSWORD); nothing is hardcoded here.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: mindpulse
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: mindpulse
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mindpulse -d mindpulse"]
+      interval: 5s
+      retries: 10
+
+  api:
+    profiles: ["api"]
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        INSTALL_ML: "true"
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://mindpulse:${POSTGRES_PASSWORD}@db:5432/mindpulse
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+
+volumes:
+  pgdata:
